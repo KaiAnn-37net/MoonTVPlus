@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-import { isMusicSource, lxGetJson, LxServerSong, normalizeLxSong } from '@/lib/music-v2';
+import { isMusicSource, lxGetJson, LxServerSong, normalizeLxSong, unwrapLxArray } from '@/lib/music-v2';
+
 import { badRequest, internalError } from '@/lib/music-v2-api';
 
 export const runtime = 'nodejs';
@@ -20,8 +21,7 @@ export async function GET(request: NextRequest) {
     if ((type === 'singer' || type === 'album') && source !== 'wy' && source !== 'tx') {
       return badRequest('当前音源不支持歌手/专辑搜索');
     }
-
-    const list = await lxGetJson<any[]>(`/api/music/search?name=${encodeURIComponent(q)}&source=${source}&type=${type}&page=${page}&limit=${limit}`, 'none');
+    const list = unwrapLxArray<any>(await lxGetJson<any>(`/api/music/search?name=${encodeURIComponent(q)}&source=${source}&type=${type}&page=${page}&limit=${limit}`, 'none'));
 
     return NextResponse.json(
       {
